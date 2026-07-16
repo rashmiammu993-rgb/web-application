@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Courses - EduManage</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .course-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+        }
+        .course-card {
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+        }
+        .course-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .course-info {
+            margin-bottom: 20px;
+        }
+        .course-info h3 {
+            font-size: 1.3rem;
+            margin: 10px 0 5px 0;
+            font-weight: 700;
+        }
+        .instructor-text {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .course-desc {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: var(--text-color);
+            margin-top: 10px;
+        }
+        .course-actions {
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+        }
+        .course-actions form {
+            width: 100%;
+        }
+        .course-actions button {
+            width: 100%;
+        }
+    </style>
+</head>
+<body class="dashboard-body">
+    <div class="theme-switch-wrapper">
+        <label class="theme-switch" for="checkbox">
+            <input type="checkbox" id="checkbox" />
+            <div class="slider round"></div>
+        </label>
+    </div>
+
+    <!-- Flash Messages -->
+    <div class="flash-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                        <span class="close-btn" onclick="this.parentElement.style.display='none';">&times;</span>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar glass-card">
+            <div class="sidebar-header">
+                <h3><i class="fas fa-graduation-cap"></i> EduManage</h3>
+            </div>
+            <ul class="sidebar-nav">
+                <li><a href="{{ url_for('dashboard') }}"><i class="fas fa-home"></i> <span>Dashboard</span></a></li>
+                <li><a href="{{ url_for('profile') }}"><i class="fas fa-user-circle"></i> <span>Profile</span></a></li>
+                <li class="active"><a href="{{ url_for('courses') }}"><i class="fas fa-book"></i> <span>Courses</span></a></li>
+                <li><a href="{{ url_for('settings') }}"><i class="fas fa-cog"></i> <span>Settings</span></a></li>
+                <li><a href="{{ url_for('logout') }}" class="text-danger"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dashboard-content">
+            <header class="dashboard-header">
+                <h2>Course Catalog</h2>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Dashboard</a>
+            </header>
+
+            <div class="course-grid">
+                {% for course in courses %}
+                    <div class="glass-card course-card">
+                        <div class="course-info">
+                            <div class="course-meta">
+                                <span class="badge">{{ course.code }}</span>
+                                <span style="font-weight: 600; font-size: 0.9rem; color: var(--primary-color);">
+                                    <i class="fas fa-graduation-cap"></i> {{ course.credits }} Credits
+                                </span>
+                            </div>
+                            <h3>{{ course.name }}</h3>
+                            <div class="instructor-text">
+                                <i class="fas fa-user-tie"></i> {{ course.instructor }}
+                            </div>
+                            <p class="course-desc">{{ course.description }}</p>
+                        </div>
+                        
+                        <div class="course-actions">
+                            {% if course in current_user.courses %}
+                                <form action="{{ url_for('drop_course', course_id=course.id) }}" method="POST">
+                                    <button type="submit" class="btn btn-outline text-danger">
+                                        <i class="fas fa-minus-circle"></i> Drop Course
+                                    </button>
+                                </form>
+                            {% else %}
+                                <form action="{{ url_for('enroll_course', course_id=course.id) }}" method="POST">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-plus-circle"></i> Enroll Course
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - EduManage</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="theme-switch-wrapper">
+        <label class="theme-switch" for="checkbox">
+            <input type="checkbox" id="checkbox" />
+            <div class="slider round"></div>
+        </label>
+    </div>
+
+    <!-- Flash Messages -->
+    <div class="flash-container"></div>
+
+    <div class="container form-container">
+        <div class="glass-card form-card">
+            <div class="form-header">
+                <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> Home</a>
+                <h2>Create Account</h2>
+                <p>Join our modern student platform</p>
+            </div>
+            
+            <form id="signupForm">
+                <div class="form-group">
+                    <label for="name"><i class="fas fa-user"></i> Full Name</label>
+                    <input type="text" id="name" required placeholder="John Doe">
+                </div>
+                
+                <div class="form-group">
+                    <label for="email"><i class="fas fa-envelope"></i> Email Address</label>
+                    <input type="email" id="email" required placeholder="john@example.com">
+                </div>
+                
+                <div class="form-group">
+                    <label for="password"><i class="fas fa-lock"></i> Password</label>
+                    <input type="password" id="password" required placeholder="••••••••" minlength="6">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group half">
+                        <label for="dob"><i class="fas fa-calendar"></i> Date of Birth</label>
+                        <input type="date" id="dob" required>
+                    </div>
+                    <div class="form-group half">
+                        <label for="gender"><i class="fas fa-venus-mars"></i> Gender</label>
+                        <select id="gender" required>
+                            <option value="" disabled selected>Select Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="phone"><i class="fas fa-phone"></i> Phone Number</label>
+                    <input type="tel" id="phone" required placeholder="9876543210">
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block btn-animated">Sign Up</button>
+            </form>
+            
+            <div class="form-footer">
+                <p>Already have an account? <a href="login.html">Log In</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        requireGuest();
+
+        document.getElementById('signupForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const dob = document.getElementById('dob').value;
+            const gender = document.getElementById('gender').value;
+            const phone = document.getElementById('phone').value;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/auth/signup`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ name, email, password, dob, gender, phone })
+                });
+
+                const data = await response.json();
+
+                if (response.status === 201) {
+                    // Success toast, save registration context and redirect
+                    localStorage.setItem('signup_success', 'true');
+                    window.location.href = 'login.html';
+                } else {
+                    showFlash(data.message, "error");
+                }
+            } catch (error) {
+                showFlash("Registration failed. Please check backend status.", "error");
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - EduManage</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="dashboard-body">
+    <div class="theme-switch-wrapper">
+        <label class="theme-switch" for="checkbox">
+            <input type="checkbox" id="checkbox" />
+            <div class="slider round"></div>
+        </label>
+    </div>
+
+    <!-- Flash Messages -->
+    <div class="flash-container"></div>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar glass-card">
+            <div class="sidebar-header">
+                <h3><i class="fas fa-graduation-cap"></i> EduManage</h3>
+            </div>
+            <ul class="sidebar-nav">
+                <li class="active"><a href="dashboard.html"><i class="fas fa-home"></i> <span>Dashboard</span></a></li>
+                <li><a href="profile.html"><i class="fas fa-user-circle"></i> <span>Profile</span></a></li>
+                <li><a href="courses.html"><i class="fas fa-book"></i> <span>Courses</span></a></li>
+                <li><a href="settings.html"><i class="fas fa-cog"></i> <span>Settings</span></a></li>
+                <li><a href="#" onclick="logoutUser();" class="text-danger"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dashboard-content">
+            <header class="dashboard-header">
+                <h2 id="welcomeName">Welcome!</h2>
+                <div class="user-profile-bubble">
+                    <button class="profile-btn" onclick="window.location.href='profile.html'">
+                        <i class="fas fa-user-astronaut"></i>
+                    </button>
+                </div>
+            </header>
+
+            <div class="dashboard-cards">
+                <!-- Profile Summary Card -->
+                <div class="glass-card detail-card wide-card" id="profile-section">
+                    <div class="card-header">
+                        <h3><i class="fas fa-id-card"></i> Student Information</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span class="label">Full Name</span>
+                                <p id="studentName" class="value-highlight"></p>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Email Address</span>
+                                <p id="studentEmail" class="value-highlight"></p>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Phone</span>
+                                <p id="studentPhone" class="value-highlight"></p>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Gender</span>
+                                <p id="studentGender" class="value-highlight"></p>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Date of Birth</span>
+                                <p id="studentDob" class="value-highlight"></p>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Age</span>
+                                <p id="studentAge" class="value-highlight"></p>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Account Created</span>
+                                <p id="studentCreated" class="value-highlight"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="glass-card stat-card">
+                    <div class="stat-icon"><i class="fas fa-book"></i></div>
+                    <div class="stat-info">
+                        <h4>Enrolled Courses</h4>
+                        <p id="enrolledCoursesCount" class="stat-number">0</p>
+                    </div>
+                </div>
+                
+                <div class="glass-card stat-card">
+                    <div class="stat-icon"><i class="fas fa-star"></i></div>
+                    <div class="stat-info">
+                        <h4>Average Grade</h4>
+                        <p class="stat-number">A-</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance Chart Card -->
+            <div class="glass-card detail-card wide-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-chart-line"></i> Academic Analytics</h3>
+                </div>
+                <div class="card-body" style="position: relative; min-height: 280px; width: 100%;">
+                    <canvas id="performanceChart"></canvas>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

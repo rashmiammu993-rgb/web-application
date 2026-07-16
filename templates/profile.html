@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - EduManage</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dashboard-body">
+    <div class="theme-switch-wrapper">
+        <label class="theme-switch" for="checkbox">
+            <input type="checkbox" id="checkbox" />
+            <div class="slider round"></div>
+        </label>
+    </div>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar glass-card">
+            <div class="sidebar-header">
+                <h3><i class="fas fa-graduation-cap"></i> EduManage</h3>
+            </div>
+            <ul class="sidebar-nav">
+                <li><a href="{{ url_for('dashboard') }}"><i class="fas fa-home"></i> <span>Dashboard</span></a></li>
+                <li class="active"><a href="{{ url_for('profile') }}"><i class="fas fa-user-circle"></i> <span>Profile</span></a></li>
+                <li><a href="{{ url_for('courses') }}"><i class="fas fa-book"></i> <span>Courses</span></a></li>
+                <li><a href="{{ url_for('settings') }}"><i class="fas fa-cog"></i> <span>Settings</span></a></li>
+                <li><a href="{{ url_for('logout') }}" class="text-danger"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dashboard-content">
+            <header class="dashboard-header">
+                <h2>User Profile</h2>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+            </header>
+
+            <div class="profile-container">
+                <div class="glass-card profile-card">
+                    <div class="profile-header">
+                        <div class="large-avatar">
+                            <i class="fas fa-user-astronaut"></i>
+                        </div>
+                        <div class="profile-title">
+                            <h1>{{ current_user.name }}</h1>
+                            <p class="badge">Student Account</p>
+                        </div>
+                    </div>
+
+                    <div class="profile-details-grid">
+                        <div class="profile-info-group">
+                            <label><i class="fas fa-envelope"></i> Email Address</label>
+                            <p>{{ current_user.email }}</p>
+                        </div>
+                        <div class="profile-info-group">
+                            <label><i class="fas fa-phone"></i> Phone Number</label>
+                            <p>{{ current_user.phone }}</p>
+                        </div>
+                        <div class="profile-info-group">
+                            <label><i class="fas fa-calendar-alt"></i> Date of Birth</label>
+                            <p>{{ current_user.dob.strftime('%B %d, %Y') }}</p>
+                        </div>
+                        <div class="profile-info-group">
+                            <label><i class="fas fa-user-tag"></i> Age</label>
+                            <p>{{ current_user.age }} Years</p>
+                        </div>
+                        <div class="profile-info-group">
+                            <label><i class="fas fa-venus-mars"></i> Gender</label>
+                            <p>{{ current_user.gender }}</p>
+                        </div>
+                        <div class="profile-info-group">
+                            <label><i class="fas fa-clock"></i> Member Since</label>
+                            <p>{{ current_user.created_at.strftime('%B %Y') }}</p>
+                        </div>
+                    </div>
+
+                    <div class="profile-actions">
+                        <a href="{{ url_for('settings') }}#personal-info-card" class="btn btn-primary"><i class="fas fa-edit"></i> Edit Profile</a>
+                        <a href="{{ url_for('settings') }}#security-card" class="btn btn-outline"><i class="fas fa-key"></i> Change Password</a>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

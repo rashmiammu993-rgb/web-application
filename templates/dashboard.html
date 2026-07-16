@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - EduManage</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="dashboard-body">
+    <div class="theme-switch-wrapper">
+        <label class="theme-switch" for="checkbox">
+            <input type="checkbox" id="checkbox" />
+            <div class="slider round"></div>
+        </label>
+    </div>
+
+    <div class="flash-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                        <span class="close-btn" onclick="this.parentElement.style.display='none';">&times;</span>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar glass-card">
+            <div class="sidebar-header">
+                <h3><i class="fas fa-graduation-cap"></i> EduManage</h3>
+            </div>
+            <ul class="sidebar-nav">
+                <li class="active"><a href="{{ url_for('dashboard') }}"><i class="fas fa-home"></i> <span>Dashboard</span></a></li>
+                <li><a href="{{ url_for('profile') }}"><i class="fas fa-user-circle"></i> <span>Profile</span></a></li>
+                <li><a href="{{ url_for('courses') }}"><i class="fas fa-book"></i> <span>Courses</span></a></li>
+                <li><a href="{{ url_for('settings') }}"><i class="fas fa-cog"></i> <span>Settings</span></a></li>
+                <li><a href="{{ url_for('logout') }}" class="text-danger"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dashboard-content">
+            <header class="dashboard-header">
+                <h2>Welcome, {{ current_user.name.split()[0] }}!</h2>
+                <a href="{{ url_for('profile') }}" class="user-icon" title="View Profile">
+                    <i class="fas fa-user-astronaut"></i>
+                </a>
+            </header>
+
+            <div class="dashboard-cards">
+                <!-- Profile Summary Card -->
+                <div class="glass-card detail-card wide-card" id="profile-section">
+                    <div class="card-header">
+                        <h3><i class="fas fa-id-card"></i> Student Information</h3>
+                    </div>
+                    <div class="card-body grid-details">
+                        <div class="detail-item">
+                            <span class="detail-label">Full Name</span>
+                            <span class="detail-value">{{ current_user.name }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Email</span>
+                            <span class="detail-value">{{ current_user.email }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Phone</span>
+                            <span class="detail-value">{{ current_user.phone }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Gender</span>
+                            <span class="detail-value">{{ current_user.gender }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Date of Birth</span>
+                            <span class="detail-value">{{ current_user.dob.strftime('%B %d, %Y') }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Age</span>
+                            <span class="detail-value">{{ current_user.age }} years</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Account Created</span>
+                            <span class="detail-value">{{ current_user.created_at.strftime('%B %d, %Y') }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="glass-card stat-card">
+                    <div class="stat-icon"><i class="fas fa-book"></i></div>
+                    <div class="stat-info">
+                        <h4>Enrolled Courses</h4>
+                        <p class="stat-number">{{ current_user.courses|length }}</p>
+                    </div>
+                </div>
+                
+                <div class="glass-card stat-card">
+                    <div class="stat-icon"><i class="fas fa-star"></i></div>
+                    <div class="stat-info">
+                        <h4>Average Grade</h4>
+                        <p class="stat-number">A-</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance Chart Card -->
+            <div class="glass-card detail-card wide-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-chart-line"></i> Academic Analytics</h3>
+                </div>
+                <div class="card-body" style="position: relative; min-height: 280px; width: 100%;">
+                    <canvas id="performanceChart"></canvas>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const ctx = document.getElementById('performanceChart').getContext('2d');
+            
+            // Create a gorgeous gradient for line fill
+            const purpleGradient = ctx.createLinearGradient(0, 0, 0, 250);
+            purpleGradient.addColorStop(0, 'rgba(99, 102, 241, 0.4)');
+            purpleGradient.addColorStop(1, 'rgba(99, 102, 241, 0.01)');
+            
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const textColor = isDark ? '#f3f4f6' : '#1f2937';
+            const gridColor = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.05)';
+
+            const chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Semester 1', 'Semester 2', 'Semester 3', 'Semester 4', 'Semester 5 (Current)'],
+                    datasets: [{
+                        label: 'GPA',
+                        data: [8.2, 8.5, 8.7, 9.0, 9.3],
+                        borderColor: '#6366f1',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#818cf8',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 6,
+                        pointHoverRadius: 8,
+                        backgroundColor: purpleGradient,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(30, 41, 59, 0.9)',
+                            titleFont: { family: 'Inter', size: 13 },
+                            bodyFont: { family: 'Inter', size: 13 },
+                            padding: 12,
+                            borderRadius: 8,
+                            displayColors: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                color: gridColor
+                            },
+                            ticks: {
+                                color: textColor,
+                                font: { family: 'Inter', size: 11, weight: '500' }
+                            }
+                        },
+                        y: {
+                            min: 7.0,
+                            max: 10.0,
+                            grid: {
+                                color: gridColor
+                            },
+                            ticks: {
+                                stepSize: 0.5,
+                                color: textColor,
+                                font: { family: 'Inter', size: 11, weight: '500' }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Watch theme toggle changes to dynamically redraw grid lines and ticks
+            const observer = new MutationObserver((mutations) => {
+                mutations.forEach((mutation) => {
+                    if (mutation.attributeName === 'data-theme') {
+                        const newDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                        const newTextColor = newDark ? '#f3f4f6' : '#1f2937';
+                        const newGridColor = newDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.05)';
+
+                        chart.options.scales.x.ticks.color = newTextColor;
+                        chart.options.scales.x.grid.color = newGridColor;
+                        chart.options.scales.y.ticks.color = newTextColor;
+                        chart.options.scales.y.grid.color = newGridColor;
+                        chart.update();
+                    }
+                });
+            });
+
+            observer.observe(document.documentElement, { attributes: true });
+        });
+    </script>
+</body>
+</html>

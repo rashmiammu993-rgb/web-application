@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - EduManage</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dashboard-body">
+    <div class="theme-switch-wrapper">
+        <label class="theme-switch" for="checkbox">
+            <input type="checkbox" id="checkbox" />
+            <div class="slider round"></div>
+        </label>
+    </div>
+
+    <!-- Flash Messages -->
+    <div class="flash-container"></div>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar glass-card">
+            <div class="sidebar-header">
+                <h3><i class="fas fa-graduation-cap"></i> EduManage</h3>
+            </div>
+            <ul class="sidebar-nav">
+                <li><a href="dashboard.html"><i class="fas fa-home"></i> <span>Dashboard</span></a></li>
+                <li class="active"><a href="profile.html"><i class="fas fa-user-circle"></i> <span>Profile</span></a></li>
+                <li><a href="courses.html"><i class="fas fa-book"></i> <span>Courses</span></a></li>
+                <li><a href="settings.html"><i class="fas fa-cog"></i> <span>Settings</span></a></li>
+                <li><a href="#" onclick="logoutUser();" class="text-danger"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dashboard-content">
+            <header class="dashboard-header">
+                <h2>User Profile</h2>
+                <a href="dashboard.html" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+            </header>
+
+            <div class="profile-container">
+                <div class="glass-card profile-card">
+                    <div class="profile-header">
+                        <div class="large-avatar">
+                            <i class="fas fa-user-astronaut"></i>
+                        </div>
+                        <div class="profile-title">
+                            <h1 id="profileName">Loading...</h1>
+                            <p class="badge">Student Account</p>
+                        </div>
+                    </div>
+
+                    <div class="profile-details-grid">
+                        <div class="profile-info-group">
+                            <label><i class="fas fa-envelope"></i> Email Address</label>
+                            <p id="profileEmail">-</p>
+                        </div>
+                        <div class="profile-info-group">
+                            <label><i class="fas fa-phone"></i> Phone Number</label>
+                            <p id="profilePhone">-</p>
+                        </div>
+                        <div class="profile-info-group">
+                            <label><i class="fas fa-venus-mars"></i> Gender</label>
+                            <p id="profileGender">-</p>
+                        </div>
+                        <div class="profile-info-group">
+                            <label><i class="fas fa-calendar"></i> Date of Birth</label>
+                            <p id="profileDob">-</p>
+                        </div>
+                        <div class="profile-info-group">
+                            <label><i class="fas fa-hourglass-half"></i> Current Age</label>
+                            <p id="profileAge">-</p>
+                        </div>
+                        <div class="profile-info-group">
+                            <label><i class="fas fa-clock"></i> Enrollment Date</label>
+                            <p id="profileCreated">-</p>
+                        </div>
+                    </div>
+
+                    <div class="profile-actions">
+                        <a href="settings.html#personal-info-card" class="btn btn-primary"><i class="fas fa-edit"></i> Edit Profile</a>
+                        <a href="settings.html#security-card" class="btn btn-outline"><i class="fas fa-key"></i> Change Password</a>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        requireAuth();
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const response = await apiRequest('/student/profile');
+                if (!response) return;
+                
+                const student = await response.json();
+                
+                document.getElementById('profileName').textContent = student.name;
+                document.getElementById('profileEmail').textContent = student.email;
+                document.getElementById('profilePhone').textContent = student.phone;
+                document.getElementById('profileGender').textContent = student.gender;
+                document.getElementById('profileDob').textContent = student.dob;
+                document.getElementById('profileAge').textContent = `${student.age} years`;
+                document.getElementById('profileCreated').textContent = student.date_created;
+            } catch (error) {
+                console.error("Profile page load error:", error);
+            }
+        });
+    </script>
+</body>
+</html>
